@@ -7,6 +7,8 @@ import { restoreSession } from './store/action/auth.action'
 import ProtectedRoute from './routes/ProtectedRoute'
 import GuestRoute from './routes/GuestRoute'
 import MatchScoring from './pages/MatchScoring'
+import RoleRoute from './routes/RoleRoute'
+import DashboardHome from './pages/DashboardHome'
 
 const Landing = lazy(() => import('./pages/Landing'));
 const Navbar = lazy(() => import('./components/Navbar'));
@@ -47,7 +49,6 @@ function App() {
     }>
       <Routes>
 
-        {/* <Route element={<GuestRoute />}> */}
         <Route path="/" element={<Landing />} />
         <Route path="/tournaments" element={<Tournaments />} />
         <Route path="/teams" element={<TeamsPage />} />
@@ -55,23 +56,53 @@ function App() {
         <Route path="/liveScores" element={<LiveScores />} />
         <Route path="/rankings" element={<Rankings />} />
         <Route path="/blog" element={<Blog />} />
-        {/* </Route> */}
 
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<CricDashboardLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="tournaments" element={<OrgTournaments />} />
-            <Route path="teams" element={<OrgTeams />} />
-            <Route path="players" element={<OrgPlayers />} />
-            <Route path="matches" element={<Matches />} />
-            <Route path="live-scores" element={<OrgLiveScores />} />
-            <Route path="points-table" element={<OrgPointsTable />} />
-            <Route path="statistics" element={<OrgStatistics />} />
-            <Route path="venues" element={<OrgVenues />} />
-            <Route path="scorers" element={<OrgScorer />} />
+            <Route index element={<DashboardHome />} />
+
+            {/* ---------- ORGANIZER ---------- */}
+            <Route element={<RoleRoute allow={["organizer"]} />}>
+              <Route path="tournaments" element={<OrgTournaments />} />
+              <Route path="teams" element={<OrgTeams />} />
+              <Route path="matches" element={<Matches />} />
+              <Route path="live-scores" element={<OrgLiveScores />} />
+              <Route path="points-table" element={<OrgPointsTable />} />
+              <Route path="statistics" element={<OrgStatistics />} />
+              <Route path="venues" element={<OrgVenues />} />
+              <Route path="scorers" element={<OrgScorer />} />
+            </Route>
+
+            {/* organizer or scorer (the backend allows both for scoring) */}
+            <Route element={<RoleRoute allow={["organizer", "scorer"]} />}>
+              <Route path="matches/:id/score" element={<MatchScoring />} />
+            </Route>
+
+            {/* ---------- CAPTAIN (add each line when its page exists) ---------- */}
+            <Route element={<RoleRoute allow={["team"]} />}>
+              {/* <Route path="team" element={<MyTeam />} /> */}
+              {/* <Route path="join-requests" element={<JoinRequests />} /> */}
+              {/* <Route path="find-players" element={<FindPlayers />} /> */}
+              {/* <Route path="registrations" element={<MyRegistrations />} /> */}
+              {/* <Route path="playing-xi" element={<PlayingXI />} /> */}
+            </Route>
+
+            {/* ---------- PLAYER ---------- */}
+            <Route element={<RoleRoute allow={["player"]} />}>
+              {/* <Route path="profile" element={<PlayerProfile />} /> */}
+              {/* <Route path="find-teams" element={<FindTeams />} /> */}
+              {/* <Route path="my-requests" element={<MyRequests />} /> */}
+              {/* <Route path="my-team" element={<PlayerTeam />} /> */}
+            </Route>
+
+            {/* ---------- PLAYER + CAPTAIN ---------- */}
+            <Route element={<RoleRoute allow={["player", "team"]} />}>
+              {/* <Route path="browse-tournaments" element={<BrowseTournaments />} /> */}
+            </Route>
+
+            {/* ---------- EVERYONE LOGGED IN ---------- */}
             <Route path="notifications" element={<OrgNotifications />} />
             <Route path="settings" element={<OrgSettings />} />
-            <Route path="matches/:id/score" element={<MatchScoring />} />
           </Route>
         </Route>
 

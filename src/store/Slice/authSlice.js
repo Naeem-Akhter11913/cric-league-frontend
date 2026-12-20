@@ -44,7 +44,9 @@ const authSlice = createSlice({
       })
       .addCase(registerUser.fulfilled, (state, action) => {
         state.status = 'succeeded';
-        state.success = action.payload.message
+        state.user = action.payload.user;
+        state.accessToken = action.payload.accessToken;
+        state.success = action.payload.message;
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.status = 'failed';
@@ -105,7 +107,7 @@ const authSlice = createSlice({
   },
 });
 
-export const { sessionExpired, clearAuthError } = authSlice.actions;
+export const { sessionExpired, clearAuthError, clearAuthSuccess } = authSlice.actions;
 
 export const selectCurrentUser = (state) => state.auth.user;
 export const selectAuthStatus = (state) => state.auth.status;

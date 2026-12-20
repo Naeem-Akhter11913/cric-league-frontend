@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { clearAuthError, selectAuthError, selectAuthStatus } from '../store/Slice/authSlice';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { ROLE_HOME } from '../utils/roles';
 
 // Simple, dependency-free validation. Swap for yup/zod if the form grows.
 const validate = ({ email, password }) => {
@@ -39,7 +40,9 @@ const Login = ({ setModalPage }) => {
         if (Object.keys(errors).length > 0) return;
 
         try {
-            await dispatch(loginUser({ email, password })).unwrap();
+            // await dispatch(loginUser({ email, password })).unwrap();
+            const { user } = await dispatch(loginUser({ email, password })).unwrap();
+            navigate(ROLE_HOME[user.role] || '/dashboard');
             // if (onClose) onClose();          // close the login modal, if this is rendered as one
             navigate('/dashboard');
         } catch (err) {

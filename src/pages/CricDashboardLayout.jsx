@@ -1,30 +1,55 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-    LayoutDashboard,
-    Trophy,
-    Users,
-    UserRound,
-    Swords,
-    Radio,
-    Table2,
-    BarChart3,
-    MapPin,
-    ClipboardList,
-    Bell,
-    Settings,
-    Menu,
-    X,
-    Search,
-    Mail,
-    Moon,
-    ChevronDown,
+    LayoutDashboard, Trophy, Users, Swords, Radio, Table2, BarChart3, MapPin,
+    ClipboardList, Bell, Settings, Menu, X, Search, Mail, Moon, ChevronDown,
+    UserRound, UserPlus, Inbox, ClipboardCheck, Shirt, Send,        // NEW
 } from 'lucide-react'
 import ShowModel from '../model/ShowModel';
 import UserLogout from '../components/UserLogout';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { logoutUser } from '../store/action/auth.action';
 import { getMyProfile, playerList } from '../store/action/player.action';
+
+const MENUS = {
+    organizer: [
+        { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
+        { label: "Tournaments", icon: Trophy, to: "/dashboard/tournaments" },
+        { label: "Teams", icon: Users, to: "/dashboard/teams" },          // read-only list
+        { label: "Matches", icon: Swords, to: "/dashboard/matches" },
+        { label: "Live Scores", icon: Radio, to: "/dashboard/live-scores" },
+        { label: "Points Table", icon: Table2, to: "/dashboard/points-table" },
+        { label: "Statistics", icon: BarChart3, to: "/dashboard/statistics" },
+        { label: "Venues", icon: MapPin, to: "/dashboard/venues" },
+        { label: "Scorers", icon: ClipboardList, to: "/dashboard/scorers" },
+        { label: "Notifications", icon: Bell, to: "/dashboard/notifications" },
+        { label: "Settings", icon: Settings, to: "/dashboard/settings" },
+    ],
+    team: [   // captain
+        { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
+        { label: "My Team", icon: Shirt, to: "/dashboard/team" },
+        { label: "Join Requests", icon: Inbox, to: "/dashboard/join-requests" },
+        { label: "Find Players", icon: UserPlus, to: "/dashboard/find-players" },
+        { label: "Tournaments", icon: Trophy, to: "/dashboard/browse-tournaments" },
+        { label: "My Registrations", icon: ClipboardCheck, to: "/dashboard/registrations" },
+        { label: "Playing XI", icon: Users, to: "/dashboard/playing-xi" },
+        { label: "Notifications", icon: Bell, to: "/dashboard/notifications" },
+        { label: "Settings", icon: Settings, to: "/dashboard/settings" },
+    ],
+    player: [
+        { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
+        { label: "My Profile", icon: UserRound, to: "/dashboard/profile" },
+        { label: "Find Teams", icon: Users, to: "/dashboard/find-teams" },
+        { label: "My Requests", icon: Send, to: "/dashboard/my-requests" },
+        { label: "My Team", icon: Shirt, to: "/dashboard/my-team" },
+        { label: "Tournaments", icon: Trophy, to: "/dashboard/browse-tournaments" },
+        { label: "Notifications", icon: Bell, to: "/dashboard/notifications" },
+        { label: "Settings", icon: Settings, to: "/dashboard/settings" },
+    ],
+};
+
+const ROLE_LABEL = { organizer: "Organizer", team: "Team Captain", player: "Player" };
+
 
 const CricDashboard = () => {
     const [collapsed, setCollapsed] = useState(false);
@@ -38,71 +63,7 @@ const CricDashboard = () => {
     const calledRef = useRef(false);
 
 
-    const sidebarItems = [
-        {
-            label: "Dashboard",
-            icon: LayoutDashboard,
-            to: "/dashboard"
-        },
-        {
-            label: "Tournaments",
-            icon: Trophy,
-            to: "/dashboard/tournaments"
-        },
-        {
-            label: "Teams",
-            icon: Users,
-            to: "/dashboard/teams"
-        },
-        {
-            label: "Players",
-            icon: UserRound,
-            to: "/dashboard/players"
-        },
-        {
-            label: "Matches",
-            icon: Swords,
-            to: "/dashboard/matches"
-        },
-        {
-            label: "Live Scores",
-            icon: Radio,
-            to: "/dashboard/live-scores"
-        },
-        {
-            label: "Points Table",
-            icon: Table2,
-            to: "/dashboard/points-table"
-        },
-        {
-            label: "Statistics",
-            icon: BarChart3,
-            to: "/dashboard/statistics"
-        },
-        {
-            label: "Venues",
-            icon: MapPin,
-            to: "/dashboard/venues"
-        },
-        {
-            label: "Scorers",
-            icon: ClipboardList,
-            to: "/dashboard/scorers"
-        },
-        // { label: "Reports", icon: FileText, to: "/dashboard/reports" },
-        {
-            label: "Notifications",
-            icon: Bell,
-            to: "/dashboard/notifications",
-            badge: 8
-        },
-        {
-            label: "Settings",
-            icon: Settings,
-            to: "/dashboard/settings",
-            click: true,
-        },
-    ];
+    const sidebarItems = useMemo(() => MENUS[user?.role] ?? [], [user?.role]);
 
     const handleMenuClick = () => {
         setCollapsed(!collapsed);
@@ -115,27 +76,13 @@ const CricDashboard = () => {
     }
 
     const userDisplay = useMemo(() => {
-        const details = {
-            fullName: "Default Name",
-            role: "Default Role",
-            initials: "NA",
+        const name = (user?.name || "User").trim();
+        const words = name.split(/\s+/);
+        return {
+            fullName: words.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" "),
+            initials: words.map((w) => w.charAt(0).toUpperCase()).join("").slice(0, 2),
+            role: ROLE_LABEL[user?.role] || "",
         };
-
-        const name = user.name;
-        const words = name.trim().split(/\s+/);
-
-        details.fullName = words
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-            .join(" ");
-
-        details.initials = words
-            .map((item) => item.charAt(0).toUpperCase())
-            // .slice(0, 2)
-            .join("");
-
-        details.role = user.role.trim().slice(0, 1).toUpperCase() + user.role.slice(1);
-
-        return details;
     }, [user]);
 
     const handleLogout = () => {
@@ -143,12 +90,16 @@ const CricDashboard = () => {
         console.log("Clicked")
     }
 
+    // useEffect(() => {
+    //     if (calledRef.current) return;
+    //     calledRef.current = true;
+    //     dispatch(getMyProfile({ user }));
+    //     dispatch(playerList());
+    // }, [user]);
+
     useEffect(() => {
-        if (calledRef.current) return;
-        calledRef.current = true;
-        dispatch(getMyProfile({user}));
-        dispatch(playerList());
-    }, [user]);
+        if (user?.role === "player") dispatch(getMyProfile());   // /players/me is player-only
+    }, [user?.role]);
 
     return (
         <>
@@ -179,7 +130,11 @@ const CricDashboard = () => {
 
                     <div className="flex-1 overflow-y-auto py-2 px-2 no-scrollbar">
                         {sidebarItems.map((item, i) => {
-                            const isActive = item.to.endsWith(locaiton.pathname);
+                            // const isActive = item.to.endsWith(locaiton.pathname);
+                            const isActive =
+                                item.to === "/dashboard"
+                                    ? locaiton.pathname === "/dashboard"
+                                    : locaiton.pathname.startsWith(item.to);
                             return (
                                 <button
                                     key={i}
