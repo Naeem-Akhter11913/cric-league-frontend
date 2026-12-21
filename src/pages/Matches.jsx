@@ -542,12 +542,13 @@ const ScheduleForm = ({ options, initial, saving, onSubmit, onClose }) => {
         setF((p) => ({
             ...p,
             tournamentId: id,
+            teamA: "", teamB: "",   
             ...(t?.format && FORMATS.includes(t.format) && { format: t.format, overs: DEFAULT_OVERS[t.format] }),
             ...(t?.overs && { overs: t.overs }),
         }));
     };
     const onFormat = (fmt) => setF((p) => ({ ...p, format: fmt, overs: DEFAULT_OVERS[fmt] }));
-
+    const teamPool = options.teamsByTournament?.[f.tournamentId] || [];
     const submit = () => {
         if (!f.tournamentId) return setError("Select a tournament");
         if (!f.teamA || !f.teamB) return setError("Select both teams");
@@ -596,7 +597,7 @@ const ScheduleForm = ({ options, initial, saving, onSubmit, onClose }) => {
                     </select>
                 </div>
 
-                <div>
+                {/* <div>
                     <Label>Team A</Label>
                     <select value={f.teamA} onChange={(e) => set("teamA", e.target.value)} className={inputCls}>
                         <option value="">Select team</option>
@@ -609,6 +610,23 @@ const ScheduleForm = ({ options, initial, saving, onSubmit, onClose }) => {
                         <option value="">Select team</option>
                         {options.teams.filter((t) => t._id !== f.teamA).map((t) => <option key={t._id} value={t._id}>{t.name}</option>)}
                     </select>
+                </div> */}
+                <div>
+                    <Label>Team A</Label>
+                    <select value={f.teamA} onChange={(e) => set("teamA", e.target.value)} className={inputCls}>
+                        <option value="">Select team</option>
+                        {teamPool.filter((t) => t._id !== f.teamB).map((t) => <option key={t._id} value={t._id}>{t.name}</option>)}
+                    </select>
+                </div>
+                <div>
+                    <Label>Team B</Label>
+                    <select value={f.teamB} onChange={(e) => set("teamB", e.target.value)} className={inputCls}>
+                        <option value="">Select team</option>
+                        {teamPool.filter((t) => t._id !== f.teamA).map((t) => <option key={t._id} value={t._id}>{t.name}</option>)}
+                    </select>
+                    {f.tournamentId && teamPool.length < 2 && (
+                        <p className="mt-1 text-xs text-amber-600">This tournament needs at least 2 approved teams.</p>
+                    )}
                 </div>
 
                 <div>

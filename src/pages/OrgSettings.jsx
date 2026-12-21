@@ -33,7 +33,7 @@ import BackupRestore from "../components/BackupRestore";
 import About from "../components/About";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import toast from "react-hot-toast";
-import { createProfile, updateMyProfile } from "../store/action/player.action";
+import { updateMyProfile } from "../store/action/player.action";
 import { clearPlayerSuccess, clearSelectedPlayer } from "../store/Slice/playerSlice";
 import { organizerList } from "../store/action/organizer.action";
 
@@ -120,49 +120,73 @@ export default function OrgSettings() {
   const dispatch = useAppDispatch()
   const [form, setForm] = useState(INITIAL_STATE);
   // console.log("LIDT",organizerListData)
+  // useEffect(() => {
+  //   // profile
+  //   if (!Boolean(profile)) return;
+  //   const { personalInfo, battingStyle, availability, bowlingStyle, isIndependent, playerType, forPlayer = null, isWicketKeeper = false } = profile;
+
+  //   const personal = { dob: "", gender: "", city: "", country: "" }
+
+  //   if (Object.keys(personalInfo).length !== 0) {
+  //     const { dob, gender, city, country } = personalInfo
+  //     if (dob) {
+  //       personal.dob = dob.split("T")[0]
+  //       personal.city = city;
+  //       personal.country = country;
+  //       personal.gender = gender
+  //     }
+  //   }
+
+  //   const data = {
+  //     personalInfo: personal,
+  //     playingDetails: {
+  //       battingStyle,
+  //       bowlingStyle,
+  //       playerType,
+  //       isWicketKeeper,
+  //     },
+  //     additionalInfo: {
+  //       isIndependent,
+  //       forPlayer,
+  //       availability,
+  //     },
+  //   };
+  //   setForm(data);
+  // }, [profile])
   useEffect(() => {
-    // profile
-    if (!Boolean(profile)) return;
-    const { personalInfo, battingStyle, availability, bowlingStyle, isIndependent, playerType, forPlayer = null, isWicketKeeper = false } = profile;
+    if (!profile) return;
 
-    const personal = { dob: "", gender: "", city: "", country: "" }
-
-    if (Object.keys(personalInfo).length !== 0) {
-      const { dob, gender, city, country } = personalInfo
-      if (dob) {
-        personal.dob = dob.split("T")[0]
-        personal.city = city;
-        personal.country = country;
-        personal.gender = gender
-      }
-    }
-
+    const info = profile.personalInfo || {};          // was undefined for new players
     const data = {
-      personalInfo: personal,
+      personalInfo: {
+        dob: info.dob ? String(info.dob).split("T")[0] : "",
+        gender: info.gender || "",
+        city: info.city || "",
+        country: info.country || "",
+      },
       playingDetails: {
-        battingStyle,
-        bowlingStyle,
-        playerType,
-        isWicketKeeper,
+        battingStyle: profile.battingStyle || "",
+        bowlingStyle: profile.bowlingStyle || "",
+        playerType: profile.playerType || "batter",
+        isWicketKeeper: !!profile.isWicketKeeper,
       },
       additionalInfo: {
-        isIndependent,
-        forPlayer,
-        availability,
+        isIndependent: true,
+        forPlayer: "",
+        availability: profile.availability || "Available",
       },
     };
     setForm(data);
-  }, [profile])
+  }, [profile]);
 
   const handleSubmit = (dataTobeSave) => {
     const errorValue = validation(dataTobeSave);
     if (errorValue) {
-      toast.error(errorValue)
+      toast.error(errorValue);
       return;
     }
-    Boolean(profile) ? dispatch(updateMyProfile(dataTobeSave)) : dispatch(createProfile(dataTobeSave))
-
-  }
+    dispatch(updateMyProfile(dataTobeSave));
+  };
 
   const settingsMap = {
     General: <GeneralSettings />,

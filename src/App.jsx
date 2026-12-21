@@ -5,13 +5,27 @@ import { useAppDispatch } from './store/hooks'
 import { restoreSession } from './store/action/auth.action'
 
 import ProtectedRoute from './routes/ProtectedRoute'
-import GuestRoute from './routes/GuestRoute'
-import MatchScoring from './pages/MatchScoring'
 import RoleRoute from './routes/RoleRoute'
+import MatchScoring from './pages/MatchScoring'
 import DashboardHome from './pages/DashboardHome'
 
+// player pages
+import PlayerProfile from './pages/player/PlayerProfile'
+import FindTeams from './pages/player/FindTeams'
+import MyRequests from './pages/player/MyRequests'
+import PlayerTeam from './pages/player/PlayerTeam'
+
+// captain pages
+import MyTeam from './pages/captain/MyTeam'
+import JoinRequests from './pages/captain/JoinRequests'
+import FindPlayers from './pages/captain/FindPlayers'
+import MyRegistrations from './pages/captain/MyRegistrations'
+import CaptainPlayingXI from './pages/captain/CaptainPlayingXI'
+
+// player + captain
+import BrowseTournaments from './pages/captain/BrowseTournaments'
+
 const Landing = lazy(() => import('./pages/Landing'));
-const Navbar = lazy(() => import('./components/Navbar'));
 const Tournaments = lazy(() => import('./pages/Tournaments'));
 const TeamsPage = lazy(() => import('./pages/TeamsPage'));
 const Players = lazy(() => import('./pages/Players'));
@@ -19,9 +33,7 @@ const LiveScores = lazy(() => import('./pages/LiveScores'));
 const Rankings = lazy(() => import('./pages/Rankings'));
 const Blog = lazy(() => import('./pages/Blog'));
 const CricDashboardLayout = lazy(() => import('./pages/CricDashboardLayout'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
 const OrgTeams = lazy(() => import('./pages/OrgTeams'));
-const OrgPlayers = lazy(() => import('./pages/OrgPlayers'));
 const Matches = lazy(() => import('./pages/Matches'));
 const OrgLiveScores = lazy(() => import('./pages/OrgLiveScores'));
 const OrgPointsTable = lazy(() => import('./pages/OrgPointsTable'));
@@ -78,26 +90,26 @@ function App() {
               <Route path="matches/:id/score" element={<MatchScoring />} />
             </Route>
 
-            {/* ---------- CAPTAIN (add each line when its page exists) ---------- */}
+            {/* ---------- CAPTAIN ---------- */}
             <Route element={<RoleRoute allow={["team"]} />}>
-              {/* <Route path="team" element={<MyTeam />} /> */}
-              {/* <Route path="join-requests" element={<JoinRequests />} /> */}
-              {/* <Route path="find-players" element={<FindPlayers />} /> */}
-              {/* <Route path="registrations" element={<MyRegistrations />} /> */}
-              {/* <Route path="playing-xi" element={<PlayingXI />} /> */}
+              <Route path="team" element={<MyTeam />} />
+              <Route path="join-requests" element={<JoinRequests />} />
+              <Route path="find-players" element={<FindPlayers />} />
+              <Route path="registrations" element={<MyRegistrations />} />
+              <Route path="playing-xi" element={<CaptainPlayingXI />} />   {/* was missing */}
             </Route>
 
             {/* ---------- PLAYER ---------- */}
             <Route element={<RoleRoute allow={["player"]} />}>
-              {/* <Route path="profile" element={<PlayerProfile />} /> */}
-              {/* <Route path="find-teams" element={<FindTeams />} /> */}
-              {/* <Route path="my-requests" element={<MyRequests />} /> */}
-              {/* <Route path="my-team" element={<PlayerTeam />} /> */}
+              <Route path="profile" element={<PlayerProfile />} />
+              <Route path="find-teams" element={<FindTeams />} />
+              <Route path="my-requests" element={<MyRequests />} />
+              <Route path="my-team" element={<PlayerTeam />} />
             </Route>
 
             {/* ---------- PLAYER + CAPTAIN ---------- */}
             <Route element={<RoleRoute allow={["player", "team"]} />}>
-              {/* <Route path="browse-tournaments" element={<BrowseTournaments />} /> */}
+              <Route path="browse-tournaments" element={<BrowseTournaments />} />
             </Route>
 
             {/* ---------- EVERYONE LOGGED IN ---------- */}

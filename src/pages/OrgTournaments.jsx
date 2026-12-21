@@ -15,13 +15,15 @@ import {
     Trash2,
     ChevronLeft,
     ChevronRight,
+    ClipboardCheck,
+    ArrowRightCircle,
 } from 'lucide-react'
 import Modal from '../model/Modal';
 import CreateTournament from '../components/CreateTournament';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { allVenueList } from '../store/action/venue.action';
 import toast from 'react-hot-toast';
-
+import TournamentEntries from '../components/TournamentEntries';
 import { clearTournamentStatus, clearSelectedTournament } from '../store/Slice/tournamentSlice';
 import { createTournament, deleteTournamentById, fetchTournaments, updateTournament } from '../store/action/tournament.action';
 import DeleteComponent from '../components/DeleteComponent';
@@ -175,7 +177,12 @@ const OrgTournaments = () => {
         totalPages,
         tournamentCount,
     } = useAppSelector((state) => state.tournaments);
-
+    const NEXT_STATUS = {
+        draft: { to: 'registration_open', label: 'Open registration' },
+        registration_open: { to: 'upcoming', label: 'Close registration' },
+        upcoming: { to: 'ongoing', label: 'Start tournament' },
+        ongoing: { to: 'completed', label: 'Mark completed' },
+    };
     const [activeTab, setActiveTab] = useState("All Tournaments");
     const [listSearch, setListSearch] = useState("");
     const [sortOpen, setSortOpen] = useState(false);
@@ -189,7 +196,11 @@ const OrgTournaments = () => {
     const [tournamentData, setTournamentData] = useState(emptyTournamentForm);
     const [openDeleteModel, setOpenDeleteModel] = useState(false);
     const [tournamentToDelete, setTournamentToDelete] = useState(null);
-
+    const [entriesFor, setEntriesFor] = useState(null);
+    const advanceStatus = (row) => {
+        const next = NEXT_STATUS[row.status];
+        if (next) dispatch(updateTournament({ id: row._id, status: next.to }));
+    };
     useEffect(() => {
         dispatch(allVenueList());
     }, [dispatch]);
@@ -361,16 +372,16 @@ const OrgTournaments = () => {
         <>
             <div className="min-h-screen bg-[#F7F7F9] p-4 sm:p-6 overflow-y-auto no-scrollbar">
                 {/* Header */}
-               
+
 
                 {/* Tabs + Create button */}
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-1">
- <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-6">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Tournaments</h1>
-                        <p className="text-sm text-gray-500 mt-1">Manage and organize tournaments seamlessly</p>
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-6">
+                        <div>
+                            <h1 className="text-2xl font-bold text-gray-900">Tournaments</h1>
+                            <p className="text-sm text-gray-500 mt-1">Manage and organize tournaments seamlessly</p>
+                        </div>
                     </div>
-                </div>
                     <button
                         onClick={openCreateModal}
                         className="flex items-center justify-center gap-2 bg-[#4F46E5] hover:bg-[#4338CA] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shrink-0"
@@ -519,6 +530,24 @@ const OrgTournaments = () => {
                                         </td>
                                         <td className="px-5 py-3">
                                             <div className="flex items-center justify-end gap-2">
+                                                {NEXT_STATUS[row.status] && (
+                                                    <button
+                                                        title={NEXT_STATUS[row.status].label}
+                                                        onClick={() => advanceStatus(row)}
+                                                        className="h-7 px-2 flex items-center gap-1 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50 transition-colors whitespace-nowrap"
+                                                    >
+                                                        <ArrowRightCircle size={14} /> {NEXT_STATUS[row.status].label}
+                                                    </button>
+                                                )}
+                                                {['registration_open', 'upcoming'].includes(row.status) && (
+                                                    <button
+                                                        title="Team entries"
+                                                        onClick={() => setEntriesFor(row)}
+                                                        className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"
+                                                    >
+                                                        <ClipboardCheck size={15} />
+                                                    </button>
+                                                )}
                                                 <button
                                                     title="View"
                                                     className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"
@@ -629,6 +658,13 @@ const OrgTournaments = () => {
                     loading={loading}
                 />
             </ShowModel>
+            {entriesFor && (
+                <TournamentEntries
+                    tournament={entriesFor}
+                    onClose={() => setEntriesFor(null)}
+                    onChanged={() => dispatch(fetchTournaments({ page, limit: perPage }))}
+                />
+            )}
         </>
     )
 }

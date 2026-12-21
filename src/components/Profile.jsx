@@ -87,13 +87,13 @@ export default function Profile({ form, setForm, handleSubmit, loading, organize
   // Generic setter for any nested field: updateField("personalInfo", "dob", val)
   const MOCK_USERS = useMemo(() => {
     let datata = organizerList.map(item => ({ id: item._id, name: item.name }))
-    if(datata.length === 1){
-      datata = [{id:null,name:"none"},...datata]
+    if (datata.length === 1) {
+      datata = [{ id: null, name: "none" }, ...datata]
     };
 
     return datata
   }, [organizerList]);
-console.log(organizerList);
+  console.log(organizerList);
 
   const updateField = (section, field, value) => {
     setForm((prev) => ({
@@ -107,23 +107,35 @@ console.log(organizerList);
     (u) => u.id === additionalInfo.forPlayer
   )?.name;
 
+  // const handleSave = () => {
+  //   const payload = {
+  //     forPlayer: additionalInfo.isIndependent
+  //       ? undefined
+  //       : additionalInfo.forPlayer || null,
+  //     personalInfo,
+  //     battingStyle: playingDetails.battingStyle,
+  //     bowlingStyle: playingDetails.bowlingStyle,
+  //     playerType: playingDetails.playerType,
+  //     isWicketKeeper: playingDetails.isWicketKeeper,
+  //     isIndependent: additionalInfo.isIndependent,
+  //     availability: additionalInfo.availability,
+  //   };
+  //   handleSubmit(payload);
+  // };
+
   const handleSave = () => {
     const payload = {
-      forPlayer: additionalInfo.isIndependent
-        ? undefined
-        : additionalInfo.forPlayer || null,
       personalInfo,
       battingStyle: playingDetails.battingStyle,
       bowlingStyle: playingDetails.bowlingStyle,
       playerType: playingDetails.playerType,
       isWicketKeeper: playingDetails.isWicketKeeper,
-      isIndependent: additionalInfo.isIndependent,
       availability: additionalInfo.availability,
     };
     handleSubmit(payload);
   };
 
-
+  
   return (
     <div className="min-h-screen min-w-0 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
       <div className="mx-auto max-w-4xl">

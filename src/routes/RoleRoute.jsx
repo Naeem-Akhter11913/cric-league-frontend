@@ -5,6 +5,7 @@ import { ROLE_HOME } from "../utils/roles";
 
 export default function RoleRoute({ allow }) {
     const user = useAppSelector(selectCurrentUser);
+    console.log("useruseruser",user)
 
     if (!user) return null; // ProtectedRoute already deals with loading / logged-out
 
