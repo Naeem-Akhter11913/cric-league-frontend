@@ -6,8 +6,14 @@ export const ROLES = {
 };
 
 // where each role lands after login (and when they open a page they may not see)
+// export const ROLE_HOME = {
+//     organizer: "/dashboard",
+//     team: "/dashboard/team",
+//     player: "/dashboard/profile",
+// };
+
 export const ROLE_HOME = {
     organizer: "/dashboard",
-    team: "/dashboard/team",
-    player: "/dashboard/profile",
+    team: "/dashboard",
+    player: "/dashboard",
 };
