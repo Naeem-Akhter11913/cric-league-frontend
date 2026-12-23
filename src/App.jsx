@@ -24,7 +24,7 @@ import CaptainPlayingXI from './pages/captain/CaptainPlayingXI'
 
 // player + captain
 import BrowseTournaments from './pages/captain/BrowseTournaments'
-
+import MyInvites from './pages/player/MyInvites'
 const Landing = lazy(() => import('./pages/Landing'));
 const Tournaments = lazy(() => import('./pages/Tournaments'));
 const TeamsPage = lazy(() => import('./pages/TeamsPage'));
@@ -105,6 +105,7 @@ function App() {
               <Route path="find-teams" element={<FindTeams />} />
               <Route path="my-requests" element={<MyRequests />} />
               <Route path="my-team" element={<PlayerTeam />} />
+              <Route path="invitations" element={<MyInvites />} />
             </Route>
 
             {/* ---------- PLAYER + CAPTAIN ---------- */}

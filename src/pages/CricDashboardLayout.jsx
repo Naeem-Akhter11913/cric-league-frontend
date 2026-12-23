@@ -41,6 +41,7 @@ const MENUS = {
         { label: "My Profile", icon: UserRound, to: "/dashboard/profile" },
         { label: "Find Teams", icon: Users, to: "/dashboard/find-teams" },
         { label: "My Requests", icon: Send, to: "/dashboard/my-requests" },
+        { label: "Invitations", icon: Mail, to: "/dashboard/invitations" },
         { label: "My Team", icon: Shirt, to: "/dashboard/my-team" },
         { label: "Tournaments", icon: Trophy, to: "/dashboard/browse-tournaments" },
         { label: "Notifications", icon: Bell, to: "/dashboard/notifications" },

@@ -1,11 +1,15 @@
 import { createSlice } from '@reduxjs/toolkit';
 import {
   browseTeams, fetchTeamDetail, fetchMyRequests, fetchIncomingRequests,
+  fetchMyInvites,
+  fetchSentInvites,
 } from '../action/membership.action';
 
 const initialState = {
   browse: { items: [], total: 0, page: 1, limit: 12 }, // GET /teams
   browseLoading: false,
+  myInvites:[],
+  sentInvites:[],
   myRequests: [],                                       // player's own join requests
   requestsLoading: false,
   teamDetail: null,                                     // one team with its roster
@@ -33,6 +37,18 @@ const membershipSlice = createSlice({
       .addCase(fetchTeamDetail.pending, (s) => { s.detailLoading = true; })
       .addCase(fetchTeamDetail.fulfilled, (s, a) => { s.detailLoading = false; s.teamDetail = a.payload.data; })
       .addCase(fetchTeamDetail.rejected, (s) => { s.detailLoading = false; s.teamDetail = null; })
+      
+      
+      .addCase(fetchMyInvites.pending, (s) => { s.detailLoading = true; })
+      .addCase(fetchMyInvites.fulfilled, (s, a) => { s.detailLoading = false; s.myInvites = a.payload.data;
+      })
+      .addCase(fetchMyInvites.rejected, (s) => { s.detailLoading = false; s.teamDetail = null; })
+
+
+      .addCase(fetchSentInvites.pending, (s) => { s.detailLoading = true; })
+      .addCase(fetchSentInvites.fulfilled, (s, a) => { s.detailLoading = false; s.sentInvites = a.payload.data;
+      })
+      .addCase(fetchSentInvites.rejected, (s) => { s.detailLoading = false; s.teamDetail = null; })
 
       .addCase(fetchIncomingRequests.pending, (s) => { s.incomingLoading = true; })
       .addCase(fetchIncomingRequests.fulfilled, (s, a) => { s.incomingLoading = false; s.incoming = a.payload.data || []; })

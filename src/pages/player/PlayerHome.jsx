@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { getMyProfile } from '../../store/action/player.action';
 // import { fetchMyRequests, fetchMyInvites } from '../../store/action/membership.action';
 import { StatCard, Checklist } from '../../components/DashCards';
-import { fetchMyRequests } from '../../store/action/membership.action';
+import { fetchMyInvites, fetchMyRequests } from '../../store/action/membership.action';
 
 export default function PlayerHome() {
     const dispatch = useAppDispatch();
@@ -15,8 +15,10 @@ export default function PlayerHome() {
     useEffect(() => {
         dispatch(getMyProfile());
         dispatch(fetchMyRequests());
-        // dispatch(fetchMyInvites({ status: 'pending' }));
+        dispatch(fetchMyInvites({ status: 'pending' }));
     }, []);
+
+    console.log("myInvitesmyInvites",myInvites)
 
     const pendingRequests = myRequests.filter((r) => r.status === 'pending').length;
     const team = profile?.currentTeam;
