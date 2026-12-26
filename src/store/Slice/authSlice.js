@@ -3,6 +3,7 @@ import {
   loginUser,
   logoutUser,
   refreshSession,
+  registerPlayer,
   registerUser,
   restoreSession,
 } from "../action/auth.action";
@@ -29,6 +30,7 @@ const authSlice = createSlice({
     clearAuthError: (state) => {
       state.error = null;
       state.status = 'idle';
+      state.error = null
     },
     clearAuthSuccess: (state) => {
       state.success = null;
@@ -64,6 +66,20 @@ const authSlice = createSlice({
         state.accessToken = action.payload.accessToken;
       })
       .addCase(loginUser.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload;
+      })
+      // Add Player
+      .addCase(registerPlayer.pending, (state) => {
+        state.status = 'loading';
+        state.error = null;
+      })
+      .addCase(registerPlayer.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.error = null;
+        state.success = action.payload.message
+      })
+      .addCase(registerPlayer.rejected, (state, action) => {
         state.status = 'failed';
         state.error = action.payload;
       })

@@ -52,12 +52,12 @@ const MENUS = {
     organizer: [
         { label: "Dashboard",        icon: LayoutDashboard, to: "/dashboard" },
         { label: "Tournaments",      icon: Trophy,          to: "/dashboard/tournaments" },
+        { label: "Matches",          icon: Swords,          to: "/dashboard/matches" },
+        { label: "Playing XI",       icon: Users,           to: "/dashboard/playing-xi" },
+        { label: "Teams",            icon: Users,           to: "/dashboard/teams" },
         { label: "Internal Players", icon: Users,           to: "/dashboard/members" },
         { label: "Outside Players",  icon: UserPlus,        to: "/dashboard/outsiders" },
         { label: "Join Requests",    icon: Inbox,           to: "/dashboard/group-requests" },
-        { label: "Teams",            icon: Users,           to: "/dashboard/teams" },
-        { label: "Playing XI",       icon: Users,           to: "/dashboard/playing-xi" },
-        { label: "Matches",          icon: Swords,          to: "/dashboard/matches" },
         { label: "Live Scores",      icon: Radio,           to: "/dashboard/live-scores" },
         { label: "Points Table",     icon: Table2,          to: "/dashboard/points-table" },
         { label: "Statistics",       icon: BarChart3,       to: "/dashboard/statistics" },
@@ -91,6 +91,12 @@ const MENUS = {
         { label: "Notifications", icon: Bell,            to: "/dashboard/notifications" },
         { label: "Settings",      icon: Settings,        to: "/dashboard/settings" },
     ],
+    scorer: [
+        { label: "Dashboard",     icon: LayoutDashboard, to: "/dashboard" },
+        { label: "My Profile",    icon: UserRound,       to: "/dashboard/profile" },
+        { label: "Notifications", icon: Bell,            to: "/dashboard/notifications" },
+        { label: "Settings",      icon: Settings,        to: "/dashboard/settings" },
+    ],
 };
 
 const ROLE_LABEL = { organizer: "Organizer", team: "Team Captain", player: "Player" };
@@ -105,7 +111,6 @@ const CricDashboard = () => {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
     const locaiton = useLocation();
-    const calledRef = useRef(false);
 
 
     const sidebarItems = useMemo(() => MENUS[user?.role] ?? [], [user?.role]);

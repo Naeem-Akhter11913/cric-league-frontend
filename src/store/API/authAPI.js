@@ -16,3 +16,6 @@ export const refreshRequest = (refreshToken) =>
 
 export const logoutRequest = (refreshToken) =>
   axiosInstance.post('/auth/logout', { refreshToken }).then((res) => res.data);
+
+export const addPlayerRequest = (payload) =>
+  axiosInstance.post('/auth//internal-player', payload).then((res) => res.data);

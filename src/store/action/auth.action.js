@@ -75,3 +75,15 @@ export const restoreSession = createAsyncThunk(
     }
   }
 );
+
+export const registerPlayer = createAsyncThunk(
+  'auth/addPlayer',
+  async (payload, { rejectWithValue }) => {
+    try {
+      const data = await authAPI.addPlayerRequest(payload);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to add player');
+    }
+  }
+);
