@@ -11,6 +11,7 @@ import scorerReducer from './Slice/scorerSlice';
 import pointTableSlice from './Slice/pointTableSlice';
 import statisticsReducer from "./Slice/statisticsSlice";
 // import membershipReducer from './Slice/membershipSlice';
+import teamsReducer from './Slice/teamsSlice';
 import captainReducer from './Slice/captainSlice';
 import groupReducer from './Slice/groupSlice';
 
@@ -28,6 +29,7 @@ export const store = configureStore({
     pointTable: pointTableSlice,
     statistics: statisticsReducer,
     // membership: membershipReducer,
+    teams: teamsReducer,
     captain: captainReducer,
     group: groupReducer,
   },

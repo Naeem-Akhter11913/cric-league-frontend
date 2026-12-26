@@ -41,6 +41,14 @@ const captainSlice = createSlice({
       })
       .addCase(fetchTournaments.rejected, (s) => { s.tournamentsLoading = false; })
 
+      // .addCase(fetchTournaments.pending, (s) => { s.tournamentsLoading = true; })
+      // .addCase(fetchTournaments.fulfilled, (s, a) => {
+      //   s.tournamentsLoading = false;
+      //   s.tournaments = a.payload.data.tournaments || [];
+      //   s.tournamentsPagination = a.payload.data.pagination || s.tournamentsPagination;
+      // })
+      // .addCase(fetchTournaments.rejected, (s) => { s.tournamentsLoading = false; })
+
       .addCase(fetchMyRegistrations.pending, (s) => { s.registrationsLoading = true; })
       .addCase(fetchMyRegistrations.fulfilled, (s, a) => { s.registrationsLoading = false; s.registrations = a.payload.data || []; })
       .addCase(fetchMyRegistrations.rejected, (s) => { s.registrationsLoading = false; });

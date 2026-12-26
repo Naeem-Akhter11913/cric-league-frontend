@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Check, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
+import EntryModal from '../pages/EntryModal';
 
 // Organizer panel: team entries of ONE tournament.  <TournamentEntries tournament={row} onClose={...} />
 const TABS = ['pending', 'approved', 'rejected', 'withdrawn'];
@@ -19,6 +20,7 @@ export default function TournamentEntries({ tournament, onClose, onChanged }) {
   const [busyId, setBusyId] = useState(null);
   const [rejectingId, setRejectingId] = useState(null);
   const [reason, setReason] = useState('');
+  const [adding, setAdding] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,15 +56,24 @@ export default function TournamentEntries({ tournament, onClose, onChanged }) {
     }
   };
 
+  const canAddOwn = ['draft', 'registration_open', 'upcoming'].includes(tournament.status);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
       <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl bg-white shadow-xl">
-        <div className="flex items-start justify-between border-b border-slate-100 p-4">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-100 p-4">
           <div>
             <h3 className="font-semibold text-slate-800">Team entries</h3>
             <p className="text-xs text-slate-500">{tournament.name} · {meta.approved} / {meta.maxTeams} teams approved</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
+          <div className="flex items-center gap-3">
+            {canAddOwn && (
+              <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 px-3 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50">
+                <Plus size={13} /> Add my team
+              </button>
+            )}
+            <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
+          </div>
         </div>
 
         <div className="flex gap-1 border-b border-slate-100 px-4 pt-3">
@@ -83,7 +94,7 @@ export default function TournamentEntries({ tournament, onClose, onChanged }) {
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-800 truncate">{e.teamId?.name || 'Team'}</p>
                       <p className="text-xs text-slate-500">
-                        Captain: {e.registeredBy?.name || '—'}{e.registeredBy?.phone ? ` · ${e.registeredBy.phone}` : ''}
+                        Owner: {e.registeredBy?.name || '—'}{e.registeredBy?.phone ? ` · ${e.registeredBy.phone}` : ''}
                       </p>
                       <p className="text-xs text-slate-500">{e.players?.length || 0} players · applied {new Date(e.createdAt).toLocaleDateString()}</p>
                       {e.rejectionReason && <p className="mt-1 text-xs text-rose-600">Reason: {e.rejectionReason}</p>}
@@ -114,6 +125,14 @@ export default function TournamentEntries({ tournament, onClose, onChanged }) {
           )}
         </div>
       </div>
+
+      {adding && (
+        <EntryModal
+          tournament={tournament}
+          onClose={() => setAdding(false)}
+          onDone={() => { setTab('approved'); load(); onChanged?.(); }}
+        />
+      )}
     </div>
   );
 }

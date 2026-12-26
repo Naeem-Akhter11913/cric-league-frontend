@@ -191,7 +191,7 @@ export default function OrgSettings() {
   const settingsMap = {
     General: <GeneralSettings />,
     Profile: <Profile profile={profile} form={form} setForm={setForm} handleSubmit={handleSubmit} loading={loading} organizerList={organizerListData} />,
-    Security: <Security />,
+    // Security: <Security />,
     Notifications: <Notifications />,
     "Users & Roles": <UsersRoles />,
     "Tournament Settings": <TournamentSettings />,

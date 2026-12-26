@@ -1,8 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { PLAYER_OF_MONTH, TABS, TEAM_COLORS, TOP_RUN_SCORERS } from "../data/player";
-import Avatar from "../components/Avatar";
-import PlayerBust from "../components/PlayerBust";
+import { PLAYER_OF_MONTH, TABS, TOP_RUN_SCORERS } from "../data/player";
 import PlayerOfMonth from "../components/PlayerOfMonth";
 import LeaderboardTable from "../components/LeaderboardTable";
 import AllPlayersTable from "../components/AllPlayersTable";
