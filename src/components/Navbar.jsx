@@ -7,8 +7,8 @@ import Register from "../pages/Register";
 const NAV_LINKS = [
   { label: "Home", path: "/" },
   { label: "Tournaments", path: "/tournaments" },
-  { label: "Teams", path: "/teams" },
-  { label: "Players", path: "/players" },
+  // { label: "Teams", path: "/teams" },
+  // { label: "Players", path: "/players" },
   { label: "Live Scores", path: "/liveScores" },
   { label: "Rankings", path: "/rankings" },
   { label: "Blog", path: "/blog" },

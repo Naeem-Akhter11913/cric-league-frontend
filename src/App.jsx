@@ -37,8 +37,8 @@ import BrowseTournaments from './pages/captain/BrowseTournaments'
 
 const Landing = lazy(() => import('./pages/Landing'));
 const Tournaments = lazy(() => import('./pages/Tournaments'));
-const TeamsPage = lazy(() => import('./pages/TeamsPage'));
-const Players = lazy(() => import('./pages/Players'));
+// const TeamsPage = lazy(() => import('./pages/TeamsPage'));
+// const Players = lazy(() => import('./pages/Players'));
 const LiveScores = lazy(() => import('./pages/LiveScores'));
 const Rankings = lazy(() => import('./pages/Rankings'));
 const Blog = lazy(() => import('./pages/Blog'));
@@ -53,6 +53,7 @@ const OrgSettings = lazy(() => import('./pages/OrgSettings'));
 const OrgScorer = lazy(() => import('./pages/OrgScorer'));
 const OrgTournaments = lazy(() => import('./pages/OrgTournaments'));
 const OrgVenues = lazy(() => import('./pages/OrgVenues'));
+import MyMatches from './pages/team/MyMatches'
 
 function App() {
   const dispatch = useAppDispatch();
@@ -73,8 +74,8 @@ function App() {
 
         <Route path="/" element={<Landing />} />
         <Route path="/tournaments" element={<Tournaments />} />
-        <Route path="/teams" element={<TeamsPage />} />
-        <Route path="/players" element={<Players />} />
+        {/* <Route path="/teams" element={<TeamsPage />} />
+        <Route path="/players" element={<Players />} /> */}
         <Route path="/liveScores" element={<LiveScores />} />
         <Route path="/rankings" element={<Rankings />} />
         <Route path="/blog" element={<Blog />} />
@@ -94,7 +95,7 @@ function App() {
               <Route path="scorers" element={<OrgScorer />} />
             </Route>
 
-             {/* organizer or scorer (the backend allows both for scoring) */}
+            {/* organizer or scorer (the backend allows both for scoring) */}
             <Route element={<RoleRoute allow={["organizer", "scorer"]} />}>
               <Route path="matches/:id/score" element={<MatchScoring />} />
             </Route>
@@ -110,7 +111,7 @@ function App() {
             </Route>
 
             {/* ---------- CAPTAIN ---------- */}
-             <Route element={<RoleRoute allow={["team"]} />}>
+            <Route element={<RoleRoute allow={["team"]} />}>
               <Route path="registrations" element={<MyRegistrations />} />
             </Route>
 
@@ -126,6 +127,7 @@ function App() {
             {/* ---------- PLAYER + CAPTAIN ---------- */}
             <Route element={<RoleRoute allow={["player", "team"]} />}>
               <Route path="browse-tournaments" element={<BrowseTournaments />} />
+              <Route path="my-matches" element={<MyMatches />} />
             </Route>
 
             {/* ---------- EVERYONE LOGGED IN ---------- */}
