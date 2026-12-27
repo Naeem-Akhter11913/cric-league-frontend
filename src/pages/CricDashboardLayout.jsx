@@ -63,7 +63,7 @@ const MENUS = {
         { label: "Statistics",       icon: BarChart3,       to: "/dashboard/statistics" },
         { label: "Venues",           icon: MapPin,          to: "/dashboard/venues" },
         { label: "Scorers",          icon: ClipboardList,   to: "/dashboard/scorers" },
-        { label: "Notifications",    icon: Bell,            to: "/dashboard/notifications" },
+        // { label: "Notifications",    icon: Bell,            to: "/dashboard/notifications" },
         { label: "Settings",         icon: Settings,        to: "/dashboard/settings" },
     ],
     team: [   // captain
@@ -76,7 +76,7 @@ const MENUS = {
         { label: "Tournaments",      icon: Trophy,          to: "/dashboard/browse-tournaments" },
         { label: "My Registrations", icon: ClipboardCheck,  to: "/dashboard/registrations" },
         { label: "Playing XI",       icon: Users,           to: "/dashboard/playing-xi" },
-        { label: "Notifications",    icon: Bell,            to: "/dashboard/notifications" },
+        // { label: "Notifications",    icon: Bell,            to: "/dashboard/notifications" },
         { label: "Settings",         icon: Settings,        to: "/dashboard/settings" },
     ],
     player: [
@@ -88,13 +88,13 @@ const MENUS = {
         { label: "My Requests",   icon: Send,            to: "/dashboard/my-requests" },
         { label: "Invitations",   icon: Mail,            to: "/dashboard/invitations" },
         { label: "Tournaments",   icon: Trophy,          to: "/dashboard/browse-tournaments" },
-        { label: "Notifications", icon: Bell,            to: "/dashboard/notifications" },
+        // { label: "Notifications", icon: Bell,            to: "/dashboard/notifications" },
         { label: "Settings",      icon: Settings,        to: "/dashboard/settings" },
     ],
     scorer: [
         { label: "Dashboard",     icon: LayoutDashboard, to: "/dashboard" },
         { label: "My Profile",    icon: UserRound,       to: "/dashboard/profile" },
-        { label: "Notifications", icon: Bell,            to: "/dashboard/notifications" },
+        // { label: "Notifications", icon: Bell,            to: "/dashboard/notifications" },
         { label: "Settings",      icon: Settings,        to: "/dashboard/settings" },
     ],
 };
