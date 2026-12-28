@@ -711,11 +711,10 @@ const ActionBtn = ({ title, onClick, disabled, tone = "default", children }) => 
     title={title}
     onClick={onClick}
     disabled={disabled}
-    className={`rounded-lg p-1.5 transition-colors disabled:opacity-40 ${
-      tone === "danger" ? "text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+    className={`rounded-lg p-1.5 transition-colors disabled:opacity-40 ${tone === "danger" ? "text-slate-400 hover:bg-rose-50 hover:text-rose-600"
       : tone === "primary" ? "text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"
-      : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-    }`}
+        : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      }`}
   >
     {children}
   </button>
@@ -748,6 +747,39 @@ function Field({ id, label, hint, icon: Icon, children, className = "" }) {
   );
 }
 
+function CredentialRow({ label, value, onCopy, mono }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-xs text-slate-400">{label}</p>
+        <p className={`truncate text-slate-800 ${mono ? "font-mono text-base font-semibold" : ""}`}>{value}</p>
+      </div>
+      <button type="button" onClick={onCopy} className="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100">Copy</button>
+    </div>
+  );
+}
+
+// shown ONCE after the organization creates a scorer account
+function CredentialsCard({ c, onDone }) {
+  const copy = (text, what) =>
+    navigator.clipboard?.writeText(text).then(() => toast.success(`${what} copied`)).catch(() => toast.error("Could not copy"));
+  return (
+    <div className="w-full min-w-[min(90vw,420px)] max-w-md">
+      <h2 className="text-lg font-bold text-slate-900">Scorer account created</h2>
+      <p className="mb-4 text-sm text-slate-500">Give these login details to {c.name || "the scorer"}. The password is shown only now.</p>
+      <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
+        <CredentialRow label="E-mail" value={c.email} onCopy={() => copy(c.email, "E-mail")} />
+        <CredentialRow label="Password" value={c.password} onCopy={() => copy(c.password, "Password")} mono />
+      </div>
+      <p className="mt-3 text-xs text-amber-600">Save it now. For safety it cannot be shown again.</p>
+      <div className="mt-5 flex justify-end">
+        <button onClick={onDone} className="h-10 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700">Done</button>
+      </div>
+    </div>
+  );
+}
+
+
 function ScorerForm({ initial, saving, onSubmit, onClose }) {
   const isEdit = !!initial;
   const [f, setF] = useState(() => ({
@@ -757,6 +789,7 @@ function ScorerForm({ initial, saving, onSubmit, onClose }) {
     city: initial?.city || "",
     experienceYears: initial?.experienceYears ?? 0,
     isChief: !!initial?.isChief,
+    password: "",
   }));
   const [error, setError] = useState("");
   const set = (k, v) => {
@@ -774,8 +807,10 @@ function ScorerForm({ initial, saving, onSubmit, onClose }) {
     if (!Number.isFinite(years) || years < 0 || years > 60) {
       return setError("Experience must be between 0 and 60 years.");
     }
+    if (!isEdit && f.password && f.password.length < 6) return setError("Password must be at least 6 characters");
     onSubmit({
-      ...(isEdit ? {} : { email }),
+      // ...(isEdit ? {} : { email }),
+      ...(isEdit ? {} : { email, ...(f.password ? { password: f.password } : {}) }),
       name: f.name.trim(),
       phone: f.phone.trim(),
       city: f.city.trim(),
@@ -833,6 +868,12 @@ function ScorerForm({ initial, saving, onSubmit, onClose }) {
               className={`${inputCls} pl-9 pr-3`}
             />
           </Field>
+          {!isEdit && (
+            <div className="sm:col-span-2">
+              <FormLabel>First password (optional)</FormLabel>
+              <input type="text" value={f.password} onChange={(e) => set("password", e.target.value)} placeholder="Leave empty to generate a random one" className={fieldCls} />
+            </div>
+          )}
 
           <Field
             id="scorer-name"
@@ -885,11 +926,10 @@ function ScorerForm({ initial, saving, onSubmit, onClose }) {
         {/* Chief Scorer toggle card */}
         <label
           htmlFor="scorer-chief"
-          className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-3.5 transition ${
-            f.isChief
-              ? "border-indigo-200 bg-indigo-50/60"
-              : "border-slate-200 bg-white hover:border-slate-300"
-          }`}
+          className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-3.5 transition ${f.isChief
+            ? "border-indigo-200 bg-indigo-50/60"
+            : "border-slate-200 bg-white hover:border-slate-300"
+            }`}
         >
           <div className="flex items-start gap-3">
             <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${f.isChief ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500"}`}>
@@ -914,7 +954,7 @@ function ScorerForm({ initial, saving, onSubmit, onClose }) {
           <div className="flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
             <KeyRound size={15} className="mt-0.5 shrink-0 text-amber-600" />
             <p className="leading-relaxed">
-              A new account is created with a default password. Ask the scorer to change it after their first login.
+              Only you, the organization, can create scorer accounts. After saving you will see the e-mail and password once. Give them to the scorer.
             </p>
           </div>
         )}
@@ -965,6 +1005,7 @@ export default function OrgScorer() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [modal, setModal] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [credentials, setCredentials] = useState(null);   // { name, email, password } shown once after creating a scorer
   const [busyId, setBusyId] = useState(null);
 
   const onLoadError = (err) => toast.error(typeof err === "string" ? err : "Failed to load scorers");
@@ -1030,8 +1071,12 @@ export default function OrgScorer() {
         await dispatch(updateScorer({ id: modal.row._id, payload })).unwrap();
         toast.success("Scorer updated");
       } else {
-        await dispatch(createScorer(payload)).unwrap();
+        // await dispatch(createScorer(payload)).unwrap();
+        // toast.success("Scorer added to your organization");
+        const res = await dispatch(createScorer(payload)).unwrap();
         toast.success("Scorer added to your organization");
+        const made = res?.data;
+        if (made?.temporaryPassword) setCredentials({ name: made.userId?.name, email: made.userId?.email, password: made.temporaryPassword });
       }
       setModal(null);
       refresh();
@@ -1387,6 +1432,10 @@ export default function OrgScorer() {
             onClose={() => setModal(null)}
           />
         )}
+      </Modal>
+      
+      <Modal open={!!credentials} onClose={() => setCredentials(null)} islogin>
+        {credentials && <CredentialsCard c={credentials} onDone={() => setCredentials(null)} />}
       </Modal>
     </div>
   );

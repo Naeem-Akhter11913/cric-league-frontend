@@ -92,14 +92,14 @@ const MENUS = {
         { label: "Settings",      icon: Settings,        to: "/dashboard/settings" },
     ],
     scorer: [
-        { label: "Dashboard",     icon: LayoutDashboard, to: "/dashboard" },
+        { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
         { label: "My Profile",    icon: UserRound,       to: "/dashboard/profile" },
         // { label: "Notifications", icon: Bell,            to: "/dashboard/notifications" },
         { label: "Settings",      icon: Settings,        to: "/dashboard/settings" },
     ],
 };
 
-const ROLE_LABEL = { organizer: "Organizer", team: "Team Captain", player: "Player" };
+const ROLE_LABEL = { organizer: "Organizer", team: "Team Captain", player: "Player",scorer: "Scorer" };
 
 
 const CricDashboard = () => {

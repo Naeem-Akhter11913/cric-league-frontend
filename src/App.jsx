@@ -130,6 +130,11 @@ function App() {
               <Route path="my-matches" element={<MyMatches />} />
             </Route>
 
+                        {/* ONLY the scorer scores (the organizer watches from Live Scores) */}
+            <Route element={<RoleRoute allow={["scorer"]} />}>
+              <Route path="matches/:id/score" element={<MatchScoring />} />
+            </Route>
+
             {/* ---------- EVERYONE LOGGED IN ---------- */}
             <Route path="notifications" element={<OrgNotifications />} />
             <Route path="settings" element={<OrgSettings />} />

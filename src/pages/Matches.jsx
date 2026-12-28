@@ -4,7 +4,7 @@ import {
     ChevronDown, ChevronLeft, ChevronRight, Eye, Pencil, Ban, UserRound, Play
 } from 'lucide-react';
 
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 import toast from 'react-hot-toast';
 import Modal from '../model/Modal';
@@ -91,12 +91,17 @@ const LiveCard = ({ m, onView, onScore }) => {
                     <span className="text-xs text-gray-300">{matchMeta(m)}</span>
                 </div>
                 <div className="flex gap-2 shrink-0">
-                    <button onClick={() => onView(m)} className="text-xs font-medium border border-white/20 rounded-lg px-3 py-1.5 hover:bg-white/10 transition-colors">
+                    {/* <button onClick={() => onView(m)} className="text-xs font-medium border border-white/20 rounded-lg px-3 py-1.5 hover:bg-white/10 transition-colors">
                         Details
                     </button>
                     <button onClick={() => onScore(m)} className="text-xs font-semibold bg-[#4F46E5] rounded-lg px-3 py-1.5 hover:bg-[#4338CA] transition-colors">
                         Open scoring
-                    </button>
+                    </button> */}
+                    {["live", "innings_break", "completed"].includes(m.status) && (
+                        <button onClick={() => onScore(m)} className="flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#4F46E5] text-sm font-semibold text-white hover:bg-[#4338CA] transition-colors">
+                            <Play size={14} /> {m.status === "completed" ? "View scorecard" : "Watch live"}
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -227,7 +232,9 @@ const Matches = () => {
     const [detailsMatch, setDetailsMatch] = useState(null);
     const [saving, setSaving] = useState(false);
 
-    const openScoring = (m) => navigate(`/dashboard/matches/${m._id}/score`);
+    // const openScoring = (m) => navigate(`/dashboard/matches/${m._id}/score`);
+    // the organizer watches; the assigned scorer runs the scoring
+    const openScoring = (m) => navigate(`/dashboard/live-scores?match=${m._id}`);
 
 
     const refresh = () => {

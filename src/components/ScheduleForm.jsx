@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     Trophy, Plus, MapPin, UserRound, CircleDot, Shield, ClipboardCheck, Monitor, Minus, CalendarPlus, CircleSlash2,
     ChevronDown,
@@ -44,10 +44,13 @@ const Field = ({ icon: Icon, select, children }) => (
     </div>
 );
 
-const ScheduleForm = ({ options, initial, saving, onSubmit, onClose }) => {
+// const ScheduleForm = ({ options, initial, saving, onSubmit, onClose }) => {
+// exported: the organizer dashboard schedules a match for ONE tournament with this same form
+export const ScheduleForm = ({ options, initial, presetTournamentId, saving, onSubmit, onClose }) => {
     const isEdit = !!initial;
     const [f, setF] = useState(() => ({
-        tournamentId: idOf(initial?.tournamentId),
+        // tournamentId: idOf(initial?.tournamentId),
+        tournamentId: idOf(initial?.tournamentId) || presetTournamentId || "",
         teamA: idOf(initial?.teamA),
         teamB: idOf(initial?.teamB),
         scheduledAt: initial?.scheduledAt ? toLocalInput(initial.scheduledAt) : "",
@@ -77,6 +80,7 @@ const ScheduleForm = ({ options, initial, saving, onSubmit, onClose }) => {
         if (!f.tournamentId) return setError("Select a tournament");
         if (!f.teamA || !f.teamB) return setError("Select both teams");
         if (f.teamA === f.teamB) return setError("Team A and Team B must be different");
+        if (!f.scorerId) return setError("Assign a scorer. The scorer starts and runs the scoring.");
         if (!f.scheduledAt) return setError("Pick a date and time");
         const changedDate = !isEdit || toLocalInput(initial.scheduledAt) !== f.scheduledAt;
         if (changedDate && new Date(f.scheduledAt) <= new Date()) return setError("Match time must be in the future");
@@ -99,7 +103,8 @@ const ScheduleForm = ({ options, initial, saving, onSubmit, onClose }) => {
     const dateRef = useRef(null);
     const stepOvers = (d) => set("overs", Math.min(50, Math.max(1, (Number(f.overs) || 0) + d)));
     const noOvers = f.format === "Test";
-
+    // opened for one tournament (from the dashboard): take that tournament's format and overs
+    useEffect(() => { if (!initial && presetTournamentId) onTournament(presetTournamentId); }, []);
     return (
         <div className="w-full min-w-[min(90vw,600px)] max-w-xl max-h-[90vh] flex flex-col">
             <div className="flex items-center gap-2.5 px-4 pt-4 pb-4 pr-12">
@@ -196,12 +201,17 @@ const ScheduleForm = ({ options, initial, saving, onSubmit, onClose }) => {
                     </div>
 
                     <div className="sm:col-span-2">
-                        <Label>Scorer (optional)</Label>
+                        {/* <Label>Scorer (optional)</Label> */}
+                        <Label>Scorer (required)</Label>
                         <Field icon={ClipboardCheck} select>
                             <select value={f.scorerId} onChange={(e) => set("scorerId", e.target.value)} className={selectCls}>
-                                <option value="">Assign later</option>
+                                {/* <option value="">Assign later</option> */}
+                                <option value="">Select a scorer</option>
                                 {options.scorers.map((s) => <option key={s._id} value={s._id}>{s.name} ({s.email})</option>)}
                             </select>
+                            {options.scorers.length === 0 && (
+                                <p className="mt-1.5 text-xs text-amber-600">You have no scorers yet. <Link to="/dashboard/scorers" className="underline">Create a scorer account</Link> first.</p>
+                            )}
                         </Field>
                     </div>
                 </div>

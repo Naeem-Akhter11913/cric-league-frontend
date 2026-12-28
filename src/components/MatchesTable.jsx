@@ -170,8 +170,13 @@ const MatchesTable = ({ status, title, refreshKey, onView, onEdit, onCancel, onS
                                 ))}
                                 <td className="px-5 py-3">
                                     <div className="flex items-center justify-end gap-1">
-                                        {["scheduled", "toss_done", "live", "innings_break"].includes(m.status) && (
+                                        {/* {["scheduled", "toss_done", "live", "innings_break"].includes(m.status) && (
                                             <IconBtn title={m.status === "scheduled" ? "Start match" : "Open scoring"} tone="primary" onClick={() => onScore(m)}>
+                                                <Play size={15} />
+                                            </IconBtn>
+                                        )} */}
+                                                                                {["live", "innings_break"].includes(m.status) && (
+                                            <IconBtn title="Watch live" tone="primary" onClick={() => onScore(m)}>
                                                 <Play size={15} />
                                             </IconBtn>
                                         )}

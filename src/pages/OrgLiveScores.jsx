@@ -89,8 +89,8 @@ const BattingTable = ({ inn, showOut = false, compact = false }) => (
                 {inn.batting.map((b) => (
                     <tr key={b.id} className="border-b border-gray-50 last:border-0">
                         <td className="py-2">
-                            {/* <div className={`truncate ${b.atCrease ? "text-[#4F46E5] font-medium" : "text-gray-800"}`}> */}
-                            <div className={embedded ? "no-scrollbar bg-[#F7F7F9]" : "h-screen overflow-y-auto no-scrollbar bg-[#F7F7F9]"}>
+                            <div className={`truncate ${b.atCrease ? "text-[#4F46E5] font-medium" : "text-gray-800"}`}>
+                            {/* <div className={embedded ? "no-scrollbar bg-[#F7F7F9]" : "h-screen overflow-y-auto no-scrollbar bg-[#F7F7F9]"}> */}
                                 {b.name}{b.onStrike ? " *" : ""}
                             </div>
                             {(showOut || b.isOut) && <div className="text-[11px] text-gray-400">{b.out}</div>}
