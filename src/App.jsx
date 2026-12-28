@@ -53,7 +53,8 @@ const OrgSettings = lazy(() => import('./pages/OrgSettings'));
 const OrgScorer = lazy(() => import('./pages/OrgScorer'));
 const OrgTournaments = lazy(() => import('./pages/OrgTournaments'));
 const OrgVenues = lazy(() => import('./pages/OrgVenues'));
-import MyMatches from './pages/team/MyMatches'
+const MyMatches = lazy(() => import('./pages/team/MyMatches'));
+const Integration = lazy(() =>import('./pages/connection/Integration'));
 
 function App() {
   const dispatch = useAppDispatch();
@@ -108,6 +109,7 @@ function App() {
               <Route path="teams" element={<TeamsList />} />
               <Route path="teams/:id" element={<TeamDetail />} />
               <Route path="playing-xi" element={<CaptainPlayingXI />} />
+              <Route path="connection" element={<Integration />} />
             </Route>
 
             {/* ---------- CAPTAIN ---------- */}
@@ -130,7 +132,7 @@ function App() {
               <Route path="my-matches" element={<MyMatches />} />
             </Route>
 
-                        {/* ONLY the scorer scores (the organizer watches from Live Scores) */}
+            {/* ONLY the scorer scores (the organizer watches from Live Scores) */}
             <Route element={<RoleRoute allow={["scorer"]} />}>
               <Route path="matches/:id/score" element={<MatchScoring />} />
             </Route>

@@ -3,51 +3,16 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
     LayoutDashboard, Trophy, Users, Swords, Radio, Table2, BarChart3, MapPin,
     ClipboardList, Bell, Settings, Menu, X, Search, Mail, Moon, ChevronDown,
-    UserRound, UserPlus, Inbox, ClipboardCheck, Shirt, Send,        // NEW
+    UserRound, UserPlus, Inbox, ClipboardCheck, Shirt, Send,
+    Antenna,        // NEW
 } from 'lucide-react'
+
 import ShowModel from '../model/ShowModel';
 import UserLogout from '../components/UserLogout';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { logoutUser } from '../store/action/auth.action';
 import { getMyProfile, playerList } from '../store/action/player.action';
 
-// const MENUS = {
-//     organizer: [
-//         { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
-//         { label: "Tournaments", icon: Trophy, to: "/dashboard/tournaments" },
-//         { label: "Teams", icon: Users, to: "/dashboard/teams" },          // read-only list
-//         { label: "Matches", icon: Swords, to: "/dashboard/matches" },
-//         { label: "Live Scores", icon: Radio, to: "/dashboard/live-scores" },
-//         { label: "Points Table", icon: Table2, to: "/dashboard/points-table" },
-//         { label: "Statistics", icon: BarChart3, to: "/dashboard/statistics" },
-//         { label: "Venues", icon: MapPin, to: "/dashboard/venues" },
-//         { label: "Scorers", icon: ClipboardList, to: "/dashboard/scorers" },
-//         { label: "Notifications", icon: Bell, to: "/dashboard/notifications" },
-//         { label: "Settings", icon: Settings, to: "/dashboard/settings" },
-//     ],
-//     team: [   // captain
-//         { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
-//         { label: "My Team", icon: Shirt, to: "/dashboard/team" },
-//         { label: "Join Requests", icon: Inbox, to: "/dashboard/join-requests" },
-//         { label: "Find Players", icon: UserPlus, to: "/dashboard/find-players" },
-//         { label: "Tournaments", icon: Trophy, to: "/dashboard/browse-tournaments" },
-//         { label: "My Registrations", icon: ClipboardCheck, to: "/dashboard/registrations" },
-//         { label: "Playing XI", icon: Users, to: "/dashboard/playing-xi" },
-//         { label: "Notifications", icon: Bell, to: "/dashboard/notifications" },
-//         { label: "Settings", icon: Settings, to: "/dashboard/settings" },
-//     ],
-//     player: [
-//         { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" },
-//         { label: "My Profile", icon: UserRound, to: "/dashboard/profile" },
-//         { label: "Find Teams", icon: Users, to: "/dashboard/find-teams" },
-//         { label: "My Requests", icon: Send, to: "/dashboard/my-requests" },
-//         { label: "Invitations", icon: Mail, to: "/dashboard/invitations" },
-//         { label: "My Team", icon: Shirt, to: "/dashboard/my-team" },
-//         { label: "Tournaments", icon: Trophy, to: "/dashboard/browse-tournaments" },
-//         { label: "Notifications", icon: Bell, to: "/dashboard/notifications" },
-//         { label: "Settings", icon: Settings, to: "/dashboard/settings" },
-//     ],
-// };
 const MENUS = {
     organizer: [
         { label: "Dashboard",        icon: LayoutDashboard, to: "/dashboard" },
@@ -63,6 +28,7 @@ const MENUS = {
         { label: "Statistics",       icon: BarChart3,       to: "/dashboard/statistics" },
         { label: "Venues",           icon: MapPin,          to: "/dashboard/venues" },
         { label: "Scorers",          icon: ClipboardList,   to: "/dashboard/scorers" },
+        { label: "Connection",       icon: Antenna,         to: "/dashboard/connection" },
         // { label: "Notifications",    icon: Bell,            to: "/dashboard/notifications" },
         { label: "Settings",         icon: Settings,        to: "/dashboard/settings" },
     ],
