@@ -96,7 +96,7 @@ const Integration = () => {
                     )}
                 </div>
             </div>
-        </div>
+        </div> 
     );
 }
 
