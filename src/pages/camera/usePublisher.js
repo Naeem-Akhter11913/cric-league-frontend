@@ -19,15 +19,12 @@ export default function usePublisher(token, canvasRef, streamRef) {
     const [stats, setStats] = useState(null);
     const [error, setError] = useState('');
     const session = useRef(null);
-    const socketRef = useRef(null);
+    const micRef = useRef(null);   // the microphone copy that is being sent
+    const mutedRef = useRef(false);
 
-    const setFacebook = useCallback(async (live) => {
-        setError('');
-        try {
-            await ask(socketRef.current, 'cam:facebook', { live });
-        } catch (err) {
-            setError(err.fromServer ? err.message : 'The server did not answer. Try again.');
-        }
+    const setMuted = useCallback((muted) => {
+        mutedRef.current = muted;
+        if (micRef.current) micRef.current.enabled = !muted; // sends silence
     }, []);
 
     const stop = useCallback(() => {
@@ -45,7 +42,6 @@ export default function usePublisher(token, canvasRef, streamRef) {
         setStatus('connecting');
 
         const socket = io(SOCKET_URL, { forceNew: true });
-        socketRef.current = socket;
         const picture = canvasRef.current.captureStream(30);
         let transport;
         let retry;
@@ -107,7 +103,11 @@ export default function usePublisher(token, canvasRef, streamRef) {
                     codecOptions: { videoGoogleStartBitrate: 1000 },
                 });
                 const mic = streamRef.current?.getAudioTracks()[0];
-                if (mic) await t.produce({ track: mic.clone() });
+                if (mic) {
+                    micRef.current = mic.clone();
+                    micRef.current.enabled = !mutedRef.current;
+                    await t.produce({ track: micRef.current, disableTrackOnPause: false });
+                }
             } catch (err) {
                 if (stale()) return;
                 if (/link no longer|already live/.test(err.message)) return fail(err.message);
@@ -133,5 +133,5 @@ export default function usePublisher(token, canvasRef, streamRef) {
 
     useEffect(() => stop, [stop]);
 
-    return { status, stats, error, start, stop, setFacebook };
+    return { status, stats, error, start, stop, setMuted };
 }

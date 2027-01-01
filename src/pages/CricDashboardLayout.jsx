@@ -14,6 +14,11 @@ import { logoutUser } from '../store/action/auth.action';
 import { getMyProfile, playerList } from '../store/action/player.action';
 
 const MENUS = {
+    super_admin: [
+        { label: "Camera Link", icon: Radio,    to: "/dashboard/camera-link" },
+        { label: "Studio",      icon: Antenna,  to: "/dashboard/studio" },
+        { label: "Settings",    icon: Settings, to: "/dashboard/settings" },
+    ],
     organizer: [
         { label: "Dashboard",        icon: LayoutDashboard, to: "/dashboard" },
         { label: "Tournaments",      icon: Trophy,          to: "/dashboard/tournaments" },
@@ -65,7 +70,7 @@ const MENUS = {
     ],
 };
 
-const ROLE_LABEL = { organizer: "Organizer", team: "Team Captain", player: "Player",scorer: "Scorer" };
+const ROLE_LABEL = { super_admin: "Super Admin", organizer: "Organizer", team: "Team Captain", player: "Player",scorer: "Scorer" };
 
 
 const CricDashboard = () => {

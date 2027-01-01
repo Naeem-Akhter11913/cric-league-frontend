@@ -15,6 +15,7 @@
 
 
 export const ROLES = {
+    SUPER_ADMIN: "super_admin",
     PLAYER: "player",
     TEAM: "team",
     ORGANIZER: "organizer",
@@ -23,6 +24,7 @@ export const ROLES = {
 
 // where each role lands after login (and when they open a page they may not see)
 export const ROLE_HOME = {
+    super_admin: "/dashboard",
     organizer: "/dashboard",
     team: "/dashboard",
     player: "/dashboard",

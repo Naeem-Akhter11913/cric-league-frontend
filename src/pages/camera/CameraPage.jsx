@@ -4,6 +4,7 @@ import { drawFrame, WIDTH, HEIGHT } from './drawOverlay';
 import useLiveMatch from './useLiveMatch';
 import usePublisher from './usePublisher';
 import { findEffect } from './effects';
+import useRemoteControl from './useRemoteControl';
 
 const cameraError = (err) => {
     if (!navigator.mediaDevices) return 'The camera only works over HTTPS. Open this page with https://';
@@ -11,22 +12,18 @@ const cameraError = (err) => {
     return 'Could not open the camera. Close other apps that are using it, then try again.';
 };
 
-const FACEBOOK_TEXT = { starting: 'Facebook: connecting', live: 'Facebook: video is being sent', error: 'Facebook: failed' };
-
 function Camera({ token }) {
     const canvasRef = useRef(null);
     const videoRef = useRef(null);
     const streamRef = useRef(null);
     const liveRef = useRef(null);
     const [on, setOn] = useState(false);
+    const attemptRef = useRef(0);
     const [camError, setCamError] = useState('');
     const { live, error, connected } = useLiveMatch(token);
 
     const effectRef = useRef({ count: null, effect: null, at: 0 });
     const publisher = usePublisher(token, canvasRef, streamRef);
-
-    const facebook = publisher.stats?.facebook || { state: 'off' };
-    const onFacebook = ['starting', 'live'].includes(facebook.state);
 
     useEffect(() => {
         liveRef.current = live;
@@ -39,12 +36,14 @@ function Camera({ token }) {
     }, [live]);
 
     const stopCamera = useCallback(() => {
+        attemptRef.current++;
         streamRef.current?.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
         setOn(false);
     }, []);
 
-    const start = async () => {
+    const startCamera = useCallback(async () => {
+        const attempt = ++attemptRef.current;
         setCamError('');
         const video = { facingMode: { ideal: 'environment' }, width: { ideal: WIDTH }, height: { ideal: HEIGHT } };
         try {
@@ -55,37 +54,92 @@ function Camera({ token }) {
                 stream = await navigator.mediaDevices.getUserMedia({ video }); // no microphone: picture only
                 setCamError('Microphone not available. The stream will have no sound.');
             }
+            if (attempt !== attemptRef.current) return stream.getTracks().forEach((t) => t.stop());
             streamRef.current = stream;
             videoRef.current.srcObject = stream;
             await videoRef.current.play();
-            setOn(true);
+            if (attempt === attemptRef.current) setOn(true);
         } catch (err) {
-            stopCamera();
+            if (attempt === attemptRef.current) setCamError(cameraError(err));
+        }
+    }, []);
+
+    // no buttons for the camera person: open the link, allow the camera, and it runs
+    useEffect(() => {
+        startCamera();
+        return stopCamera;
+    }, [startCamera, stopCamera]);
+
+    const { start: send, stop: stopSending } = publisher;
+    useEffect(() => {
+        if (!on) return undefined;
+        send();
+        return stopSending;
+    }, [on, send, stopSending]);
+
+    // Studio's commands
+    const facingRef = useRef('environment');
+    const [facing, setFacing] = useState('environment');
+    const [muted, setMutedState] = useState(false);
+
+    const flip = async () => {
+        const stream = streamRef.current;
+        if (!stream) return;
+        const next = facingRef.current === 'environment' ? 'user' : 'environment';
+        stream.getVideoTracks().forEach((t) => { t.stop(); stream.removeTrack(t); });
+        const open = (mode) => navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: mode }, width: { ideal: WIDTH }, height: { ideal: HEIGHT } },
+        });
+        try {
+            let fresh;
+            try {
+                fresh = await open(next);
+                facingRef.current = next;
+                setFacing(next);
+            } catch {
+                fresh = await open(facingRef.current); // no other camera: go back
+            }
+            if (streamRef.current !== stream) return fresh.getTracks().forEach((t) => t.stop());
+            stream.addTrack(fresh.getVideoTracks()[0]);
+            videoRef.current.srcObject = stream;
+            await videoRef.current.play();
+        } catch (err) {
             setCamError(cameraError(err));
         }
     };
 
-    useEffect(() => stopCamera, [stopCamera]); // leaving the page releases the camera
+    const control = useRemoteControl(token, { cameraOn: on, muted, facing }, (action) => {
+        if (action === 'start' && !streamRef.current) startCamera();
+        if (action === 'stop') { publisher.stop(); stopCamera(); }
+        if (action === 'mute' || action === 'unmute') {
+            setMutedState(action === 'mute');
+            publisher.setMuted(action === 'mute');
+        }
+        if (action === 'flip') flip();
+    });
 
-    // draw ~30 frames a second
+    const retry = () => {
+        publisher.stop();
+        stopCamera();
+        startCamera();
+    };
+
+    // Draw ~30 frames a second. The clock runs in a worker because requestAnimationFrame stops
+    // (and page timers slow to once a second) while the window is hidden behind another one.
     useEffect(() => {
         const ctx = canvasRef.current.getContext('2d');
-        let frame;
-        let last = 0;
-        const tick = (time) => {
-            frame = requestAnimationFrame(tick);
-            if (time - last < 32) return;
-            last = time;
+        const url = URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 33)'], { type: 'text/javascript' }));
+        const clock = new Worker(url);
+        clock.onmessage = () => {
             const { effect, at } = effectRef.current;
-            drawFrame(ctx, videoRef.current, liveRef.current, effect, time - at);
+            drawFrame(ctx, videoRef.current, liveRef.current, effect, performance.now() - at);
         };
-        frame = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(frame);
+        return () => { clock.terminate(); URL.revokeObjectURL(url); };
     }, []);
 
     // keep the screen awake while the camera is on (the lock is lost when the tab is hidden)
     useEffect(() => {
-        if (!on || !navigator.wakeLock) return undefined;
+        if (!navigator.wakeLock) return undefined; // stays awake even when Studio has stopped the camera
         let lock;
         let done = false;
         const acquire = async () => {
@@ -98,58 +152,30 @@ function Camera({ token }) {
         acquire();
         document.addEventListener('visibilitychange', acquire);
         return () => { done = true; document.removeEventListener('visibilitychange', acquire); lock?.release(); };
-    }, [on]);
+    }, []);
+
+    const onFacebook = publisher.stats?.facebook?.state === 'live';
+    const failed = (!on && camError) || (on && publisher.status === 'off' && publisher.error);
+    const message = control.error || camError || publisher.error || error;
+    let status = 'Starting camera';
+    if (!on && !camError) status = 'Camera off';
+    if (on) status = publisher.status === 'sending' ? 'Camera connected' : 'Connecting';
 
     return (
-        <div className="min-h-dvh bg-black text-white flex flex-col">
-            <header className="flex items-center justify-between px-4 py-2 text-sm">
-                <span>{live?.match ? `${live.match.teamA?.name} vs ${live.match.teamB?.name}` : 'Camera'}</span>
-                <span>{connected ? 'Score connected' : 'Score reconnecting'}</span>
-            </header>
+        <div className="h-dvh bg-black text-white flex items-center justify-center overflow-hidden relative">
+            <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="w-full h-full object-contain" />
+            <video ref={videoRef} muted playsInline className="absolute w-px h-px opacity-0 pointer-events-none" />
 
-            <div className="relative flex-1 flex items-center justify-center min-h-0">
-                <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="w-full max-h-[80dvh] object-contain" />
-                <video ref={videoRef} muted playsInline className="absolute w-px h-px opacity-0 pointer-events-none" />
-            </div>
+            <p className="absolute top-2 right-2 rounded bg-black/70 px-3 py-1 text-xs" aria-live="polite">
+                {onFacebook ? 'LIVE' : status}{connected ? '' : ', score offline'}
+            </p>
 
-            {(camError || publisher.error || error) && (
-                <p role="alert" className="px-4 py-2 text-sm text-amber-300">{camError || publisher.error || error}</p>
+            {(message || failed) && (
+                <div role="alert" className="absolute top-12 inset-x-4 rounded-lg bg-black/80 p-3 text-center text-sm text-amber-300">
+                    {message}
+                    {failed && <button type="button" onClick={retry} className="ml-3 underline text-white">Try again</button>}
+                </div>
             )}
-            {publisher.status !== 'off' && (
-                <p className="px-4 py-1 text-sm" aria-live="polite">
-                    {publisher.status === 'connecting' && 'Connecting to the server'}
-                    {publisher.status === 'reconnecting' && 'Connection lost. Reconnecting'}
-                    {publisher.status === 'sending' && (publisher.stats?.arriving
-                        ? `Server is receiving video (${publisher.stats.videoKbps} kbps)${publisher.stats.audio ? ' and audio' : ', no audio'}`
-                        : 'Connected. Waiting for the server to confirm video')}
-                </p>
-            )}
-            <p className="px-4 text-xs text-slate-400 landscape:hidden">Turn your phone sideways for a full picture.</p>
-
-            {publisher.status !== 'off' && FACEBOOK_TEXT[facebook.state] && (
-                <p className="px-4 py-1 text-sm" aria-live="polite">
-                    {FACEBOOK_TEXT[facebook.state]}{facebook.message ? `. ${facebook.message}` : ''}
-                </p>
-            )}
-
-            <div className="p-4 flex flex-wrap justify-center gap-3">
-                <button type="button" onClick={on ? () => { publisher.stop(); stopCamera(); } : start}
-                    className={`rounded-lg px-6 py-3 font-semibold ${on ? 'bg-slate-700' : 'bg-violet-600'}`}>
-                    {on ? 'Stop camera' : 'Start camera'}
-                </button>
-                {on && (
-                    <button type="button" onClick={publisher.status === 'off' ? publisher.start : publisher.stop}
-                        className="rounded-lg bg-rose-600 px-6 py-3 font-semibold">
-                        {publisher.status === 'off' ? 'Send video' : 'Stop sending'}
-                    </button>
-                )}
-                {on && publisher.status === 'sending' && (
-                    <button type="button" onClick={() => publisher.setFacebook(!onFacebook)}
-                        className="rounded-lg bg-blue-600 px-6 py-3 font-semibold">
-                        {onFacebook ? 'End Facebook live' : 'Go live on Facebook'}
-                    </button>
-                )}
-            </div>
         </div>
     );
 }

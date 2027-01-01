@@ -27,6 +27,7 @@
 // }
 
 
+import { Navigate } from "react-router-dom";
 import { useAppSelector } from "../store/hooks";
 import { selectCurrentUser } from "../store/Slice/authSlice";
 import Dashboard from "./Dashboard";
@@ -36,6 +37,7 @@ import ScorerHome from "./scorer/ScorerHome";
 
 export default function DashboardHome() {
     const user = useAppSelector(selectCurrentUser);
+    if (user?.role === "super_admin") return <Navigate to="/dashboard/studio" replace />;
     if (user?.role === "player") return <PlayerHome />;
     if (user?.role === "team") return <CaptainHome />;
     if (user?.role === "scorer") return <ScorerHome />;
